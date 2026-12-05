@@ -147,7 +147,7 @@ public: using count_t = std::conditional_t<Small, u32_t, sz_t>; private:
 
   static constexpr bool doAlignedAllocation = pack_data.biggestAlignment() > __STDCPP_DEFAULT_NEW_ALIGNMENT__;
 
-  edenInlineNodiscardCXPR static count_t capacityIfGrown(count_t n) noexcept { assert(n * 2 < n); return n * 2; }
+  edenInlineNodiscardCXPR static count_t capacityIfGrown(count_t n) noexcept { assert(n * 2 > n); return n * 2; }
   
   edenInlineNodiscardCXPR static sz_t 
   bufferSizeForCapacity(count_t cap) noexcept {
@@ -244,6 +244,9 @@ public:
   requires (Small ? N <= u32_max : true)
   explicit contiguous_soa_t(ReserveInitial<N>) noexcept
   { allocate_from_empty(N); }
+
+  explicit contiguous_soa_t(ReserveInitial<DynamicReserveInitial>, sz_t n) noexcept
+  { allocate_from_empty(n); }
 
   constexpr contiguous_soa_t(contiguous_soa_t&& other) noexcept
   : allocation(other.allocation), size_each(other.size_each), capacity_each(other.capacity_each) {

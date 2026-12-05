@@ -1,6 +1,7 @@
 #pragma once
 #include "macros.hpp"
 #include "type_aliases.hpp"
+#include "type_flags.hpp"
 #include "vectors/contiguous_soa.hpp"
 #include "utils.hpp"
 
@@ -53,34 +54,49 @@ public:
 #undef pre
 
   edenInlineCXPR flat_map() noexcept = default;
+
+  template <sz_t N>
+  edenInlineCXPR flat_map(ReserveInitial<N> n) noexcept : arr{n} {}
+  edenInlineCXPR flat_map(ReserveInitial<DynamicReserveInitial> flag, sz_t n) noexcept : arr{flag, n} {}
+  
   edenInlineNodiscardCXPR bool empty() const noexcept { return arr.empty(); }
   edenInlineNodiscardCXPR count_t size() const noexcept { return arr.size(); }
   edenInlineNodiscardCXPR count_t capacity() const noexcept { return arr.capacity(); }
 
   // returns the index of a value located within the vector
   // parameter must be a valid pointer to a value located within this map, otherwise UB
-  edenInlineCXPR count_t index_of(UnsafeTag, Value const* object_in_here) const noexcept { return object_in_here - value_data(); }
+  edenInlineNodiscardCXPR count_t index_of(UnsafeTag, Value const* object_in_here) const noexcept { return object_in_here - value_data(); }
   
   // key must be contained within
-  auto&& get(this auto&& self, Key const& key) noexcept {
+  [[nodiscard]] auto&& 
+  get(this auto&& self, Key const& key) noexcept {
     auto const ptr = self.lower_bound(key);
     assert(ptr != self.keys().end().base()); assert(*ptr == key);
     return std::forward_like<decltype(self)>(self.getFromIndex(self.getIndex(ptr)));
   }
 
   // nullptr on search failure
-  auto* find(this auto&& self, Key const& key) noexcept {
+  [[nodiscard]] auto* 
+  find(this auto&& self, Key const& key) noexcept {
     using Self = decltype(self);
     auto const ptr = self.lower_bound(key);
-    if(ptr == self.keys().end().base()) return &std::forward_like<Self>(*self.value_data());
-    if(*ptr != key) return &std::forward_like<Self>(*self.value_data());
+    if(ptr == self.keys().end().base()) return &std::forward_like<Self>(*self.value_data()) | nullptrof;
+    if(*ptr != key) return &std::forward_like<Self>(*self.value_data()) | nullptrof;
     return self.getFromIndex(self.getIndex(ptr)) | addrof;
+  }
+
+  [[nodiscard]] bool 
+  contains(Key const& key) const noexcept {
+    auto const ptr = lower_bound(key);
+    if(ptr == keys().end().base()) return false;
+    if(*ptr != key) return false;
+    return true;
   }
 
   // returns index of the element at key, and bool with value false if the key is not unique and the element was not added
   // key may not be one of the values, and value may not be one of the keys
   // key and value may not reference the same thing
-  [[nodiscard]] std::pair<count_t, bool>
+  std::pair<count_t, bool>
   emplace(Key&& key, Value&& value) noexcept {
     static constexpr bool DUPLICATE_KEY = false;
     static constexpr bool UNIQUE_KEY = true;

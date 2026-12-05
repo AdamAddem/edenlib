@@ -15,7 +15,7 @@ namespace eden {
 
 template <class T>
 edenConst edenNodiscardCXPR
-bool areBitwiseEqual(T const* first, T const* second) {
+bool areBitwiseEqual(T const* first, T const* second) noexcept {
   auto const p1 =     (byte_t const*)  first;
   auto const p1_end = (byte_t const*) (first + 1);
   auto const p2 =     (byte_t const*)  second;
@@ -26,17 +26,12 @@ bool areBitwiseEqual(T const* first, T const* second) {
 template <std::floating_point T>
 requires (sizeof(T) > sizeof(float))
 edenConst edenNodiscardCXPR bool
-canBeRepresentedByFloat(T val) {
+canBeRepresentedByFloat(T val) noexcept {
   auto const as_float = (float) val;
   return std::isfinite( as_float ) and (val == (T) as_float);
 }
 
-template <std::integral T>
-edenConst edenInlineNodiscardCXPR
-T narrow(std::integral auto val) {
-  edenAssume( sz_t(val) == sz_t((T)val) );
-  return (T) val;
-}
+
 
 }
 
@@ -54,6 +49,18 @@ static constexpr struct{
 
 edenConst edenInlineNodiscardCXPR
 auto operator|(pointer_c auto a, decltype(nullptrof)) { return nullptrof(a); } 
+
+template <std::integral T>
+struct Narrow_T {
+  edenConst edenInlineNodiscardCXPR static T operator()(std::integral auto val) noexcept {
+    edenAssume( sz_t(val) == sz_t( (T)val ) );
+    return (T) val;   
+  };
+};
+template <std::integral T> Narrow_T<T> narrow;
+
+template <std::integral T>
+edenConst edenInlineNodiscardCXPR auto operator|(std::integral auto val, Narrow_T<T>) noexcept { return narrow<T>(val); }
 
 }
 
