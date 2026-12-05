@@ -31,8 +31,6 @@ canBeRepresentedByFloat(T val) noexcept {
   return std::isfinite( as_float ) and (val == (T) as_float);
 }
 
-
-
 }
 
 // piping utils
@@ -51,16 +49,18 @@ edenConst edenInlineNodiscardCXPR
 auto operator|(pointer_c auto a, decltype(nullptrof)) { return nullptrof(a); } 
 
 template <std::integral T>
-struct Narrow_T {
+struct NarrowT {
   edenConst edenInlineNodiscardCXPR static T operator()(std::integral auto val) noexcept {
     edenAssume( sz_t(val) == sz_t( (T)val ) );
     return (T) val;   
   };
 };
-template <std::integral T> Narrow_T<T> narrow;
+template <std::integral T> static constexpr NarrowT<T> narrow;
+static constexpr auto narrow_u8 = narrow<u8_t>; static constexpr auto narrow_u16 = narrow<u16_t>; static constexpr auto narrow_u32 = narrow<u32_t>;
+static constexpr auto narrow_i8 = narrow<i8_t>; static constexpr auto narrow_i16 = narrow<i16_t>; static constexpr auto narrow_i32 = narrow<i32_t>;
 
 template <std::integral T>
-edenConst edenInlineNodiscardCXPR auto operator|(std::integral auto val, Narrow_T<T>) noexcept { return narrow<T>(val); }
+edenConst edenInlineNodiscardCXPR auto operator|(std::integral auto val, NarrowT<T>) noexcept { return narrow<T>(val); }
 
 }
 
