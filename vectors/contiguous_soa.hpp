@@ -394,6 +394,6 @@ template <class... Ts>
 using contiguous_soa = contiguous_soa_t<false, Ts...>; 
 
 template <class... Ts>
-using small_contiguous_soa = contiguous_soa_t<true, Ts...>; 
+using contiguous_soa16 = contiguous_soa_t<true, Ts...>; 
 
 }

@@ -7,6 +7,25 @@
 #define edenThrows(...) noexcept(false)
 #define edenAssume(condition) if( not (condition) ) { edenUnreachable("Assumption Failed."); } else (void)0
 
+
+#if defined(__linux__) 
+#define EDEN_IS_POSIX 1
+#define EDEN_IS_LINUX 1
+#define EDEN_IS_WINDOWS 0
+#elif defined(__APPLE__)
+#define EDEN_IS_POSIX 1
+#define EDEN_IS_LINUX 0
+#define EDEN_IS_WINDOWS 0
+#elif defined(_WIN32)
+#define EDEN_IS_POSIX 0
+#define EDEN_IS_LINUX 0
+#define EDEN_IS_WINDOWS 1
+#else
+#define EDEN_IS_POSIX 0
+#define EDEN_IS_LINUX 0
+#define EDEN_IS_WINDOWS 0
+#endif
+
 // don't define in debug builds, probably saves compilation time
 #ifdef NDEBUG
 

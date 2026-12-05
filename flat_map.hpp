@@ -70,9 +70,10 @@ public:
 
   // nullptr on search failure
   auto* find(this auto&& self, Key const& key) noexcept {
+    using Self = decltype(self);
     auto const ptr = self.lower_bound(key);
-    if(ptr == self.keys().end().base()) return nullptrof(self.value_data());
-    if(*ptr != key) return nullptrof(self.value_data());
+    if(ptr == self.keys().end().base()) return &std::forward_like<Self>(*self.value_data());
+    if(*ptr != key) return &std::forward_like<Self>(*self.value_data());
     return self.getFromIndex(self.getIndex(ptr)) | addrof;
   }
 
@@ -165,9 +166,10 @@ public:
     arr.have_emplaced_all(unsafe);
     return {sz, UNIQUE_KEY};
   }
+
 };
 
 template <class Key, class Value>
-using small_flat_map = flat_map<Key, Value, true>;
+using flat_map16 = flat_map<Key, Value, true>;
 
 }

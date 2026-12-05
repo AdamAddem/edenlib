@@ -1,10 +1,12 @@
 #pragma once
-#include "../typedefs.hpp"
+#include "../type_aliases.hpp"
 #include <atomic>
 #include <bit>
 #include <memory>
 #include <optional>
 #include <utility>
+
+namespace eden {
 
 template <class T, sz_t N>
 requires (std::has_single_bit(N))
@@ -58,3 +60,5 @@ public:
   }
   
 };
+
+}

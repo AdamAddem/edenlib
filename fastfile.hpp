@@ -5,18 +5,11 @@
 #include <type_traits>
 #include <string_view>
 
-#if defined(__linux__) || defined(__APPLE__)
-#define IS_POSIX
-#endif
-
-#ifdef IS_POSIX
+#if EDEN_IS_POSIX
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <unistd.h>
-#elifdef _WIN32
-#include <Windows.h>
-static_assert(false, "fastfile.hpp unsupported on your platform, sorry!");
 #else
 static_assert(false, "fastfile.hpp unsupported on your platform, sorry!");
 #endif
@@ -25,7 +18,7 @@ namespace eden {
 
 namespace detail {
 
-#ifdef IS_POSIX
+#if EDEN_IS_POSIX
 struct File {
   char const* text = nullptr;
   sz_t size = 0;
@@ -63,7 +56,6 @@ struct File {
 
   edenInlineNodiscard bool isOpen() const noexcept { return text == nullptr; }
 };
-#elifdef _WIN32
 #endif
 
 }
@@ -98,5 +90,3 @@ public:
 };
 
 }
-
-#undef IS_POSIX
